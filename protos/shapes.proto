@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package shapes;
+
+option go_package = "github.com/collab-draw/backend/protos";
+
+message Point {
+  double x = 1;
+  double y = 2;
+}
+
+message Rectangle {
+  double x = 1;
+  double y = 2;
+  double width = 3;
+  double height = 4;
+  double rotation = 5;
+}
+
+message Circle {
+  double cx = 1;
+  double cy = 2;
+  double radius = 3;
+}
+
+message Path {
+  repeated Point points = 1;
+  bool closed = 2;
+}
+
+message Text {
+  double x = 1;
+  double y = 2;
+  string content = 3;
+  string font_family = 4;
+  double font_size = 5;
+  string font_weight = 6;
+}
+
+enum ShapeType {
+  SHAPE_TYPE_UNSPECIFIED = 0;
+  SHAPE_TYPE_RECTANGLE = 1;
+  SHAPE_TYPE_CIRCLE = 2;
+  SHAPE_TYPE_PATH = 3;
+  SHAPE_TYPE_TEXT = 4;
+}
+
+message Style {
+  string fill = 1;
+  string stroke = 2;
+  double stroke_width = 3;
+  double opacity = 4;
+}
+
+message Shape {
+  string id = 1;
+  ShapeType type = 2;
+  oneof shape_data {
+    Rectangle rectangle = 3;
+    Circle circle = 4;
+    Path path = 5;
+    Text text = 6;
+  }
+  Style style = 7;
+  int64 created_at = 8;
+  int64 updated_at = 9;
+  string created_by = 10;
+  int32 z_index = 11;
+  bool visible = 12;
+  bool locked = 13;
+  double scale_x = 14;
+  double scale_y = 15;
+  double rotation = 16;
+}

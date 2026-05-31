@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package operations;
+
+import "shapes.proto";
+import "google/protobuf/struct.proto";
+
+option go_package = "github.com/collab-draw/backend/protos";
+
+enum OperationType {
+  OP_TYPE_UNSPECIFIED = 0;
+  OP_TYPE_CREATE = 1;
+  OP_TYPE_UPDATE = 2;
+  OP_TYPE_DELETE = 3;
+  OP_TYPE_MOVE = 4;
+  OP_TYPE_SCALE = 5;
+  OP_TYPE_ROTATE = 6;
+  OP_TYPE_STYLE = 7;
+  OP_TYPE_Z_INDEX = 8;
+}
+
+message CRDTOperation {
+  string id = 1;
+  int64 lamport_timestamp = 2;
+  string client_id = 3;
+  OperationType type = 4;
+  string shape_id = 5;
+  oneof payload {
+    shapes.Shape shape = 6;
+    JSONPatch patch = 7;
+    DeleteOperation delete = 8;
+  }
+}
+
+message JSONPatch {
+  repeated JSONPatchOperation operations = 1;
+}
+
+message JSONPatchOperation {
+  string op = 1;
+  string path = 2;
+  string from = 3;
+  google.protobuf.Value value = 4;
+}
+
+message DeleteOperation {
+  int64 deleted_at = 1;
+}
+
+message OperationLogEntry {
+  string id = 1;
+  string room_id = 2;
+  int64 timestamp = 3;
+  string client_id = 4;
+  CRDTOperation operation = 5;
+  bytes state_snapshot = 6;
+}

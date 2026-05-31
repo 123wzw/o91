@@ -1,0 +1,174 @@
+syntax = "proto3";
+
+package messages;
+
+import "shapes.proto";
+import "operations.proto";
+
+option go_package = "github.com/collab-draw/backend/protos";
+
+enum MessageType {
+  MSG_TYPE_UNSPECIFIED = 0;
+  MSG_TYPE_JOIN_ROOM = 1;
+  MSG_TYPE_LEAVE_ROOM = 2;
+  MSG_TYPE_ROOM_JOINED = 3;
+  MSG_TYPE_ROOM_LEFT = 4;
+  MSG_TYPE_OPERATION = 5;
+  MSG_TYPE_OPERATION_ACK = 6;
+  MSG_TYPE_SYNC_REQUEST = 7;
+  MSG_TYPE_SYNC_RESPONSE = 8;
+  MSG_TYPE_BROADCAST = 9;
+  MSG_TYPE_HISTORY_REQUEST = 10;
+  MSG_TYPE_HISTORY_RESPONSE = 11;
+  MSG_TYPE_ROLLBACK_REQUEST = 12;
+  MSG_TYPE_ROLLBACK_RESPONSE = 13;
+  MSG_TYPE_ERROR = 14;
+  MSG_TYPE_PING = 15;
+  MSG_TYPE_PONG = 16;
+  MSG_TYPE_USER_LIST = 17;
+}
+
+message ClientMessage {
+  MessageType type = 1;
+  int64 request_id = 2;
+  oneof payload {
+    JoinRoomRequest join_room = 3;
+    LeaveRoomRequest leave_room = 4;
+    OperationMessage operation = 5;
+    SyncRequest sync_request = 6;
+    HistoryRequest history_request = 7;
+    RollbackRequest rollback_request = 8;
+    Ping ping = 9;
+  }
+}
+
+message ServerMessage {
+  MessageType type = 1;
+  int64 request_id = 2;
+  oneof payload {
+    RoomJoinedResponse room_joined = 3;
+    RoomLeftResponse room_left = 4;
+    OperationAck operation_ack = 5;
+    SyncResponse sync_response = 6;
+    BroadcastMessage broadcast = 7;
+    HistoryResponse history_response = 8;
+    RollbackResponse rollback_response = 9;
+    ErrorResponse error = 10;
+    Pong pong = 11;
+    UserList user_list = 12;
+  }
+}
+
+message JoinRoomRequest {
+  string room_id = 1;
+  string client_id = 2;
+  string user_name = 3;
+  string auth_token = 4;
+}
+
+message LeaveRoomRequest {
+  string room_id = 1;
+  string client_id = 2;
+}
+
+message RoomJoinedResponse {
+  string room_id = 1;
+  string client_id = 2;
+  int32 user_count = 3;
+  repeated UserInfo users = 4;
+  int64 server_timestamp = 5;
+}
+
+message RoomLeftResponse {
+  string room_id = 1;
+  string client_id = 2;
+}
+
+message OperationMessage {
+  string room_id = 1;
+  operations.CRDTOperation operation = 2;
+}
+
+message OperationAck {
+  string operation_id = 1;
+  bool success = 2;
+  int64 server_timestamp = 3;
+  string error_message = 4;
+}
+
+message SyncRequest {
+  string room_id = 1;
+  int64 from_timestamp = 2;
+  int32 max_operations = 3;
+}
+
+message SyncResponse {
+  string room_id = 1;
+  repeated operations.CRDTOperation operations = 2;
+  int64 latest_timestamp = 3;
+  bool has_more = 4;
+  map<string, shapes.Shape> current_state = 5;
+}
+
+message BroadcastMessage {
+  string room_id = 1;
+  string from_client_id = 2;
+  operations.CRDTOperation operation = 3;
+  int64 server_timestamp = 4;
+}
+
+message HistoryRequest {
+  string room_id = 1;
+  int64 start_timestamp = 2;
+  int64 end_timestamp = 3;
+  int32 page_size = 4;
+  int32 page = 5;
+}
+
+message HistoryResponse {
+  string room_id = 1;
+  repeated operations.OperationLogEntry entries = 2;
+  int32 total_count = 3;
+  int32 page = 4;
+  int32 page_size = 5;
+}
+
+message RollbackRequest {
+  string room_id = 1;
+  int64 target_timestamp = 2;
+}
+
+message RollbackResponse {
+  string room_id = 1;
+  int64 target_timestamp = 2;
+  bool success = 3;
+  map<string, shapes.Shape> rolled_back_state = 4;
+  string error_message = 5;
+}
+
+message ErrorResponse {
+  int32 code = 1;
+  string message = 2;
+  string details = 3;
+}
+
+message Ping {
+  int64 timestamp = 1;
+}
+
+message Pong {
+  int64 client_timestamp = 1;
+  int64 server_timestamp = 2;
+}
+
+message UserInfo {
+  string client_id = 1;
+  string user_name = 2;
+  int64 joined_at = 3;
+  string color = 4;
+}
+
+message UserList {
+  string room_id = 1;
+  repeated UserInfo users = 2;
+}

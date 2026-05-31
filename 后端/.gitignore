@@ -1,0 +1,8 @@
+.env
+certs/
+*.log
+bin/
+dist/
+*.exe
+*.test
+*.out
